@@ -1,0 +1,31 @@
+
+flowchart TD
+    A([START]) --> B[Create an empty AVL Tree]
+    B --> C[Read new element]
+    C --> D{Is current node NULL?}
+    D -- Yes --> E[Create new node]
+    D -- No --> F{Compare new element with node}
+    F -- Smaller --> G[Insert into left subtree]
+    F -- Greater --> H[Insert into right subtree]
+    F -- Equal --> I[Ignore duplicate]
+    G --> J[Update node height]
+    H --> J
+    E --> K[Return node]
+    I --> K
+    J --> L[Calculate balance factor]
+    L --> M{Is balance factor greater than 1 or less than -1?}
+    M -- No --> K
+    M -- Yes --> N{Identify imbalance type}
+    N --> O[LL: Right rotation]
+    N --> P[RR: Left rotation]
+    N --> Q[LR: Left then right rotation]
+    N --> R[RL: Right then left rotation]
+    O --> S[Return balanced subtree]
+    P --> S
+    Q --> S
+    R --> S
+    K --> T{More elements?}
+    S --> T
+    T -- Yes --> C
+    T -- No --> U[Display final AVL Tree]
+    U --> V([STOP])
