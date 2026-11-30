@@ -3,7 +3,7 @@
 #include <algorithm>
 using namespace std;
 
-// Structure of an AVL tree node
+// Structure of an AVL Tree node
 struct Node {
     int data;
     Node* left;
@@ -12,23 +12,11 @@ struct Node {
 };
 
 // Get height of a node
-int height(Node* node) {
+int getHeight(Node* node) {
     if (node == NULL)
         return 0;
 
     return node->height;
-}
-
-// Create a new node
-Node* createNode(int value) {
-    Node* node = new Node();
-
-    node->data = value;
-    node->left = NULL;
-    node->right = NULL;
-    node->height = 1;
-
-    return node;
 }
 
 // Calculate balance factor
@@ -36,10 +24,23 @@ int getBalance(Node* node) {
     if (node == NULL)
         return 0;
 
-    return height(node->left) - height(node->right);
+    return getHeight(node->left) -
+           getHeight(node->right);
 }
 
-// Right rotation
+// Create a new node
+Node* createNode(int value) {
+    Node* newNode = new Node();
+
+    newNode->data = value;
+    newNode->left = NULL;
+    newNode->right = NULL;
+    newNode->height = 1;
+
+    return newNode;
+}
+
+// RIGHT ROTATION (LL CASE)
 Node* rightRotate(Node* y) {
     Node* x = y->left;
     Node* T2 = x->right;
@@ -47,16 +48,16 @@ Node* rightRotate(Node* y) {
     x->right = y;
     y->left = T2;
 
-    y->height = 1 + max(height(y->left),
-                        height(y->right));
+    y->height = 1 + max(getHeight(y->left),
+                        getHeight(y->right));
 
-    x->height = 1 + max(height(x->left),
-                        height(x->right));
+    x->height = 1 + max(getHeight(x->left),
+                        getHeight(x->right));
 
     return x;
 }
 
-// Left rotation
+// LEFT ROTATION (RR CASE)
 Node* leftRotate(Node* x) {
     Node* y = x->right;
     Node* T2 = y->left;
@@ -64,19 +65,19 @@ Node* leftRotate(Node* x) {
     y->left = x;
     x->right = T2;
 
-    x->height = 1 + max(height(x->left),
-                        height(x->right));
+    x->height = 1 + max(getHeight(x->left),
+                        getHeight(x->right));
 
-    y->height = 1 + max(height(y->left),
-                        height(y->right));
+    y->height = 1 + max(getHeight(y->left),
+                        getHeight(y->right));
 
     return y;
 }
 
-// Insert a node into AVL tree
+// INSERTION AND BALANCING
 Node* insert(Node* node, int value) {
 
-    // Normal BST insertion
+    // Step 1: Normal BST insertion
     if (node == NULL)
         return createNode(value);
 
@@ -89,51 +90,60 @@ Node* insert(Node* node, int value) {
     else
         return node;
 
-    // Update height
-    node->height = 1 + max(height(node->left),
-                           height(node->right));
+    // Step 2: Update height
+    node->height = 1 + max(getHeight(node->left),
+                           getHeight(node->right));
 
-    // Get balance factor
+    // Step 3: Calculate balance factor
     int balance = getBalance(node);
 
-    // LL Case
+    // Step 4: Check and correct imbalance
+
+    // LL CASE
     if (balance > 1 &&
-        value < node->left->data)
+        value < node->left->data) {
+
+        cout << "LL Rotation at " << node->data << endl;
         return rightRotate(node);
+    }
 
-    // RR Case
+    // RR CASE
     if (balance < -1 &&
-        value > node->right->data)
-        return leftRotate(node);
+        value > node->right->data) {
 
-    // LR Case
+        cout << "RR Rotation at " << node->data << endl;
+        return leftRotate(node);
+    }
+
+    // LR CASE
     if (balance > 1 &&
         value > node->left->data) {
+
+        cout << "LR Rotation at " << node->data << endl;
+
         node->left = leftRotate(node->left);
+
         return rightRotate(node);
     }
 
-    // RL Case
+    // RL CASE
     if (balance < -1 &&
         value < node->right->data) {
+
+        cout << "RL Rotation at " << node->data << endl;
+
         node->right = rightRotate(node->right);
+
         return leftRotate(node);
     }
 
+    // Step 5: Return balanced node
     return node;
 }
 
-// Display tree using inorder traversal
-void inorder(Node* root) {
-    if (root != NULL) {
-        inorder(root->left);
-        cout << root->data << " ";
-        inorder(root->right);
-    }
-}
-
-// Display tree structure
+// Display AVL tree
 void displayTree(Node* root, int space = 0) {
+
     if (root == NULL)
         return;
 
@@ -151,28 +161,49 @@ void displayTree(Node* root, int space = 0) {
     displayTree(root->left, space);
 }
 
-// Main function
+// Inorder traversal
+void inorder(Node* root) {
+
+    if (root != NULL) {
+
+        inorder(root->left);
+
+        cout << root->data << " ";
+
+        inorder(root->right);
+    }
+}
+
+// MAIN FUNCTION
 int main() {
 
     Node* root = NULL;
 
-    int values[] = {
+    int elements[] = {
         40, 30, 50, 20, 60, 35,
         45, 46, 41, 70, 44
     };
 
-    int n = sizeof(values) / sizeof(values[0]);
+    int n = sizeof(elements) / sizeof(elements[0]);
 
-    // Insert elements
+    cout << "AVL TREE INSERTION" << endl;
+
+    // Insert elements one by one
     for (int i = 0; i < n; i++) {
-        root = insert(root, values[i]);
+
+        cout << "\nInserting: " << elements[i] << endl;
+
+        root = insert(root, elements[i]);
     }
 
-    cout << "AVL TREE STRUCTURE:" << endl;
+    // Display final AVL tree
+    cout << "\n\nFINAL AVL TREE:" << endl;
 
     displayTree(root);
 
+    // Display inorder traversal
     cout << "\nInorder Traversal: ";
+
     inorder(root);
 
     cout << endl;
